@@ -1659,7 +1659,22 @@ async function sbRefresh(){
   return true;
  }catch(e){return false}
 }
+/* Cihaz onayı (04.12.2026): her tarayıcı kendini bildirir; kilit açıkken onaysız cihaz veri göremez */
+function _cihazId(){let id=null;try{id=localStorage.getItem('ucel_cihaz_id')}catch(e){}
+ if(!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)){
+  if(window.crypto&&crypto.randomUUID)id=crypto.randomUUID();else{const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const x=[...b].map(v=>v.toString(16).padStart(2,'0')).join('');id=x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20)}
+  try{localStorage.setItem('ucel_cihaz_id',id)}catch(e){}}
+ return id}
+function _cihazAd(){const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':'Cihaz';const br=/Edg\//.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Tarayıcı';let app='';try{if(matchMedia('(display-mode: standalone)').matches)app=' · uygulama'}catch(e){}return os+' · '+br+app}
+let _cihazP=null,_cihazTok='';
+function _cihazHazir(){
+ if(!SB_TOKEN)return Promise.resolve('yok');
+ if(_cihazP&&_cihazTok===SB_TOKEN)return _cihazP;
+ _cihazTok=SB_TOKEN;
+ _cihazP=(async()=>{try{const r=await fetch(SB_URL+'/rest/v1/rpc/cihaz_bildir',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({p_cihaz:_cihazId(),p_ad:_cihazAd(),p_ua:(navigator.userAgent||'').slice(0,400),p_program:'Üçel Teklif Stüdyosu'})});if(!r.ok)return 'hata';return await r.json()}catch(e){return 'hata'}})();
+ return _cihazP}
 async function sbReq(path,opt={},retried){
+ if(SB_TOKEN&&/^\/(rest|storage)\//.test(path)&&path.indexOf('/rpc/cihaz_bildir')<0){const _cd=await _cihazHazir();if(_cd==='bekliyor'||_cd==='engelli'){const _m=_cd==='engelli'?'Bu cihaz engellendi. Yöneticiyle görüşün.':'Bu cihaz yönetici onayı bekliyor. Onaylanınca sayfayı yenileyin.';try{sbUI(_m)}catch(e){}throw new Error(_m)}}
  opt.headers=Object.assign({apikey:SB_KEY},opt.body?{'Content-Type':'application/json'}:{},opt.headers||{});
  if(SB_TOKEN)opt.headers.Authorization='Bearer '+SB_TOKEN;
  const r=await fetch(SB_URL+path,opt);
