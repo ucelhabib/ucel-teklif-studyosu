@@ -1990,6 +1990,7 @@ async function kapiPoll(){
    SB_TOKEN=sj.access_token;SB_USER=(sj.user&&sj.user.email)||'';
    localStorage.setItem('sb_token',SB_TOKEN);localStorage.setItem('sb_user',SB_USER);
    if(sj.refresh_token)localStorage.setItem('sb_refresh',sj.refresh_token);
+   try{await kapiReq({op:'kayit'},true)}catch(e){}
    loginClose();sbUI('Giriş yapıldı.');brandsLoad();introLoad();refsLoad();
   }else if(j.durum==='red'){kapiVazgec();alert('Giriş isteğiniz yönetici tarafından reddedildi.')}
   else if(j.durum==='yok'){kapiVazgec()}
