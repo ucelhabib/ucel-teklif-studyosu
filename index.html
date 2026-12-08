@@ -2,23 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<script>/* Cihaz kilidi (04.12.2026): onaysız tarayıcıda hiçbir içerik gösterilmez. */
-(function(){var K='ucel_cihaz',V='c1',H='7b749ff4578f7dd3ec7eefebb0fd6cf152441f693e1a4cf08817aa052cb0dce6';
-function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function ac(){document.title="\u00dc\u00e7el Teklif St\u00fcdyosu";var hd=document.head;[['manifest','manifest.json'],['icon','favicon-32.png'],['apple-touch-icon','apple-touch-icon.png']].forEach(function(a){var l=document.createElement('link');l.rel=a[0];l.href=a[1];hd.appendChild(l)});var m=document.createElement('meta');m.name='apple-mobile-web-app-title';m.content="\u00dc\u00e7el Teklif";hd.appendChild(m)}
-var q=location.search,hs=location.hash;
-var ok=g(K)===V||g('sb-zzjlsnwdltffumojktpy-auth-token')||g('ucel_access')||g('ucel_refresh')||g('ucel-servis-oturum')||g('ucel-servis-anahtar')||g('sb_token')||/[?&]a=[^&]{32,}/.test(q)||/access_token=/.test(hs);
-if(ok){s(K,V);ac();return}
-var m=hs.match(/^#cihaz-([A-Za-z0-9]{8,64})$/);
-if(window.stop)window.stop();
-document.documentElement.innerHTML='<head><meta name="robots" content="noindex,nofollow"><title>404</title></head><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;font:15px/1.4 system-ui,Arial,sans-serif;color:#666;background:#fff">404 · Sayfa bulunamadı</body>';
-if(m&&window.crypto&&crypto.subtle&&window.TextEncoder){crypto.subtle.digest('SHA-256',new TextEncoder().encode(m[1])).then(function(b){var x=Array.prototype.map.call(new Uint8Array(b),function(v){return('0'+v.toString(16)).slice(-2)}).join('');if(x===H){s(K,V);location.replace(location.pathname)}})}
-})();</script>
-<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2D426C">
-<title>404</title>
+<title>ÜÇEL Teklif Stüdyosu</title>
 <style>
 :root{--navy:#2D426C;--blue:#3D67AB;--orange:#F47936;--row:#E4E7F2;--tot:#F8C9A4;--grand:#FBE68C;--ink:#231F20;--gray:#58595B}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -289,6 +275,7 @@ mark.trx{background:#ffe58a;outline:1px dashed #d29b00;border-radius:2px;padding
  <img id="tlogoimg" class="tlogoimg" alt="ÜÇEL"><span class="tlogo"><small>Teklif Stüdyosu</small></span>
  <div class="ttab on" id="tab_yaz" onclick="tabGo('yaz')">&#9998; TEKLİF YAZ</div>
  <div class="ttab" id="tab_ars" onclick="poolOpen()">&#128193; ARŞİV &amp; RAPORLAR <span id="tab_count"></span></div>
+ <span id="kapibadge" onclick="kapiOnayEkrani()" style="display:none;margin-left:auto;cursor:pointer;background:var(--orange);color:#fff;border-radius:12px;padding:4px 10px;font-size:11px;font-weight:800">&#128276;</span>
  <span class="tkim" id="tab_kim"></span>
 </div>
 <div id="app">
@@ -397,18 +384,30 @@ mark.trx{background:#ffe58a;outline:1px dashed #d29b00;border-radius:2px;padding
 </div>
 
 <div id="loginmodal" onclick="if(event.target===this)loginClose()">
- <div class="lm" style="max-width:420px">
+ <div class="lm" style="max-width:440px">
   <h3>&#128274; Giriş</h3>
-  <form onsubmit="event.preventDefault();sbLogin()">
+  <div id="kapisec">
+   <div class="hint" style="margin:0 0 8px">Adınıza tıklayın; yönetici onay verince şifresiz girersiniz.</div>
+   <div id="kapibtns" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+   <div id="kapibek" style="display:none;margin-top:12px;text-align:center">
+    <div style="font-weight:800;color:var(--navy)">&#8987; Yönetici onayı bekleniyor…</div>
+    <div class="hint" style="margin-top:4px">Yönetici onaylayınca otomatik gireceksiniz. Bu pencereyi kapatmayın.</div>
+    <button type="button" onclick="kapiVazgec()" style="margin-top:8px">Vazgeç</button>
+   </div>
+   <div style="margin-top:12px;border-top:1px solid #e2e5ee;padding-top:8px;display:flex;justify-content:space-between;align-items:center">
+    <a href="#" onclick="event.preventDefault();kapiSifre(true)" style="font-size:12px;color:var(--blue)">Şifreyle giriş (yönetici)</a>
+    <button type="button" onclick="loginClose()" style="font-size:12px;padding:5px 12px">Vazgeç</button>
+   </div>
+  </div>
+  <form id="sifreform" style="display:none" onsubmit="event.preventDefault();sbLogin()">
    <label>E-posta</label><input type="email" id="sb_email" name="username" autocomplete="username" placeholder="ornek@ucel.com">
    <label style="margin-top:6px">Şifre</label><input type="password" id="sb_pass" name="password" autocomplete="current-password">
    <div class="lmbtns" style="margin-top:12px">
     <button class="pri" type="submit">Giriş</button>
     <button type="button" onclick="sbForgot()">Şifremi Unuttum</button>
-    <button type="button" onclick="loginClose()">Vazgeç</button>
+    <button type="button" onclick="kapiSifre(false)">Geri</button>
    </div>
   </form>
-  <div class="hint" style="margin-top:8px">İlk kez şifre belirleyecekseniz: e-postanızı yazıp "Şifremi Unuttum"a basın; gelen bağlantıya tıklayınca yeni şifrenizi belirlersiniz. Tarayıcı şifrenizi kaydetmeyi önerecektir.</div>
  </div>
 </div>
 
@@ -1659,22 +1658,7 @@ async function sbRefresh(){
   return true;
  }catch(e){return false}
 }
-/* Cihaz onayı (04.12.2026): her tarayıcı kendini bildirir; kilit açıkken onaysız cihaz veri göremez */
-function _cihazId(){let id=null;try{id=localStorage.getItem('ucel_cihaz_id')}catch(e){}
- if(!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)){
-  if(window.crypto&&crypto.randomUUID)id=crypto.randomUUID();else{const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const x=[...b].map(v=>v.toString(16).padStart(2,'0')).join('');id=x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20)}
-  try{localStorage.setItem('ucel_cihaz_id',id)}catch(e){}}
- return id}
-function _cihazAd(){const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':'Cihaz';const br=/Edg\//.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Tarayıcı';let app='';try{if(matchMedia('(display-mode: standalone)').matches)app=' · uygulama'}catch(e){}return os+' · '+br+app}
-let _cihazP=null,_cihazTok='';
-function _cihazHazir(){
- if(!SB_TOKEN)return Promise.resolve('yok');
- if(_cihazP&&_cihazTok===SB_TOKEN)return _cihazP;
- _cihazTok=SB_TOKEN;
- _cihazP=(async()=>{try{const r=await fetch(SB_URL+'/rest/v1/rpc/cihaz_bildir',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({p_cihaz:_cihazId(),p_ad:_cihazAd(),p_ua:(navigator.userAgent||'').slice(0,400),p_program:'Üçel Teklif Stüdyosu'})});if(!r.ok)return 'hata';return await r.json()}catch(e){return 'hata'}})();
- return _cihazP}
 async function sbReq(path,opt={},retried){
- if(SB_TOKEN&&/^\/(rest|storage)\//.test(path)&&path.indexOf('/rpc/cihaz_bildir')<0){const _cd=await _cihazHazir();if(_cd==='bekliyor'||_cd==='engelli'){const _m=_cd==='engelli'?'Bu cihaz engellendi. Yöneticiyle görüşün.':'Bu cihaz yönetici onayı bekliyor. Onaylanınca sayfayı yenileyin.';try{sbUI(_m)}catch(e){}throw new Error(_m)}}
  opt.headers=Object.assign({apikey:SB_KEY},opt.body?{'Content-Type':'application/json'}:{},opt.headers||{});
  if(SB_TOKEN)opt.headers.Authorization='Bearer '+SB_TOKEN;
  const r=await fetch(SB_URL+path,opt);
@@ -1724,7 +1708,7 @@ function magicCatch(){
  }).catch(()=>{sbUI('Giri\u015f yap\u0131ld\u0131.')});
 }
 magicCatch();
-function loginOpen(){document.getElementById('loginmodal').style.display='flex'}
+function loginOpen(){kapiFill();kapiSifre(false);document.getElementById('loginmodal').style.display='flex'}
 function loginClose(){document.getElementById('loginmodal').style.display='none'}
 async function poolCount(){
  try{
@@ -1968,6 +1952,84 @@ async function aiTranslate(){
  }catch(e){alert('AI \u00e7eviri ba\u015far\u0131s\u0131z: '+e.message)}
  _aiBusy=false;b.textContent=t0;
 }
+
+/* ---- sifresiz giris kapisi (yonetici onayli) ---- */
+const KAPI_USERS=[['Habib','habib@ucel.com'],['Mustafa','mustafa@ucel.com'],['Ahmet','ahmet@ucel.com'],['Ömer','omer@ucel.com'],['Ali Osman','aliosman@ucel.com'],['Süleyman','suleyman@ucel.com']];
+let _kapiId=null,_kapiT=null,_kapiSeen='';
+async function kapiReq(body,auth){
+ const h={'Content-Type':'application/json',apikey:SB_KEY};
+ if(auth&&SB_TOKEN)h.Authorization='Bearer '+SB_TOKEN;
+ const r=await fetch(SB_URL+'/functions/v1/kapi',{method:'POST',headers:h,body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>null);
+ if(!r.ok)throw new Error((j&&j.error)||('HTTP '+r.status));
+ return j;
+}
+function kapiFill(){
+ const w=document.getElementById('kapibtns');if(!w||w.children.length)return;
+ w.innerHTML=KAPI_USERS.map(u=>`<button type="button" onclick="kapiIstek('${u[1]}')" style="flex:1 1 30%;min-width:110px;padding:10px 6px;border:1.5px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);font-weight:800;cursor:pointer">${u[0]}</button>`).join('');
+}
+async function kapiIstek(email){
+ try{
+  const cihaz=((navigator.userAgent.match(/(Windows|Macintosh|Android|iPhone|Linux)[^;)]*/)||[''])[0])+' · '+((navigator.userAgent.match(/(Chrome|Edg|Firefox)\/[0-9]+/)||[''])[0]);
+  const j=await kapiReq({op:'istek',email,cihaz});
+  _kapiId=j.id;
+  document.getElementById('kapibtns').style.display='none';
+  document.getElementById('kapibek').style.display='block';
+  _kapiT=setInterval(kapiPoll,3000);
+ }catch(e){alert('İstek gönderilemedi: '+e.message)}
+}
+async function kapiPoll(){
+ if(!_kapiId)return;
+ try{
+  const j=await kapiReq({op:'durum',id:_kapiId});
+  if(j.durum==='onay'&&j.token_hash){
+   kapiVazgec();
+   const r=await fetch(SB_URL+'/auth/v1/verify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({type:'magiclink',token_hash:j.token_hash})});
+   const sj=await r.json().catch(()=>null);
+   if(!r.ok||!sj||!sj.access_token)return alert('Giriş tamamlanamadı: '+((sj&&(sj.msg||sj.error_description||sj.error))||r.status));
+   SB_TOKEN=sj.access_token;SB_USER=(sj.user&&sj.user.email)||'';
+   localStorage.setItem('sb_token',SB_TOKEN);localStorage.setItem('sb_user',SB_USER);
+   if(sj.refresh_token)localStorage.setItem('sb_refresh',sj.refresh_token);
+   loginClose();sbUI('Giriş yapıldı.');brandsLoad();introLoad();refsLoad();
+  }else if(j.durum==='red'){kapiVazgec();alert('Giriş isteğiniz yönetici tarafından reddedildi.')}
+  else if(j.durum==='yok'){kapiVazgec()}
+ }catch(e){}
+}
+function kapiVazgec(){
+ if(_kapiT){clearInterval(_kapiT);_kapiT=null}
+ _kapiId=null;
+ const b=document.getElementById('kapibtns'),k=document.getElementById('kapibek');
+ if(b)b.style.display='flex';if(k)k.style.display='none';
+}
+function kapiSifre(ac){
+ const a=document.getElementById('kapisec'),f=document.getElementById('sifreform');
+ if(a)a.style.display=ac?'none':'block';if(f)f.style.display=ac?'block':'none';
+}
+async function kapiAdminBak(){
+ if(!SB_TOKEN||!ADMINS.includes((SB_USER||'').toLowerCase()))return;
+ try{
+  const j=await kapiReq({op:'bekleyenler'},true);
+  const n=(j.items||[]).length,b=document.getElementById('kapibadge');
+  if(b){b.style.display=n?'inline-block':'none';b.textContent='\uD83D\uDD14 '+n+' giriş isteği'}
+  const imza=(j.items||[]).map(x=>x.id).join(',');
+  if(n&&imza!==_kapiSeen){_kapiSeen=imza;kapiOnayEkrani(j.items)}
+ }catch(e){}
+}
+async function kapiOnayEkrani(items){
+ try{
+  if(!items){const j=await kapiReq({op:'bekleyenler'},true);items=j.items||[]}
+  if(!items.length)return alert('Bekleyen giriş isteği yok.');
+  for(const it of items){
+   const saat=new Date(it.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+   if(confirm('Şifresiz giriş isteği:\n\n'+it.email+'\n'+(it.cihaz||'')+'\nSaat: '+saat+'\n\nONAYLANSIN MI?'))
+    await kapiReq({op:'onayla',id:it.id},true);
+   else if(confirm(it.email+' isteği REDDEDİLSİN mi?\n(İptal = beklemede kalsın)'))
+    await kapiReq({op:'reddet',id:it.id},true);
+  }
+  kapiAdminBak();
+ }catch(e){alert('Onay işlemi hatası: '+e.message)}
+}
+setInterval(kapiAdminBak,20000);setTimeout(kapiAdminBak,1500);
 sbUI();
 var _tl=document.getElementById('tlogoimg');if(_tl)_tl.src=LOGO;
 if(SB_TOKEN&&ADMINS.includes((SB_USER||'').toLowerCase()))setTimeout(()=>{try{poolOpen()}catch(e){}},400);
