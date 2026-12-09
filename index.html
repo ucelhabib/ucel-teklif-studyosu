@@ -946,7 +946,7 @@ let S={lang:'tr',curr:'$',projeno:'',tarih:today,firma:'',yetkili:'',isadi:'',is
 if(!Array.isArray(S.noteSel))S.noteSel=NOTES_DEF.map((_,i)=>i!==3&&i!==7&&i!==8&&i<25);
 
 /* ================= HELPERS ================= */
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\x22/g,'&quot;')}
 function num(v){const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n}
 function fmt(n){if(!isFinite(n))return'';return n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function priceFix(v){const n=num(v);return n?fmt(n):(v&&v.trim()?v:'')}
@@ -1417,7 +1417,12 @@ function tableHTML(L,items,startNo,totalLabel,showKgTotal,tkey){
   <td class="num" colspan="2">${unitTot}</td><td></td><td class="money">${money(asum)}</td></tr>`;
  return {html:`<table class="doc"><thead><tr><th class="num">${L.no}</th><th>${L.malzeme}</th><th class="num">${L.miktar}</th><th class="num">${L.birim}</th><th class="num">${L.fiyat}</th><th class="num">${L.tutar}</th></tr></thead><tbody>${rows}</tbody></table>`,sum:asum};
 }
-function noteGet(i){return (S.noteTxt&&S.noteTxt[i]&&S.noteTxt[i][S.lang])||NOTES_DEF[i][S.lang]||(S.lang==='kk'?NOTES_DEF[i].ru:null)||NOTES_DEF[i].tr}
+function noteGet(i){
+ const d=NOTES_DEF[i][S.lang]||(S.lang==='kk'?NOTES_DEF[i].ru:null)||NOTES_DEF[i].tr;
+ const v=S.noteTxt&&S.noteTxt[i]&&S.noteTxt[i][S.lang];
+ if(v&&!(d&&d.indexOf(v)===0&&v.length<d.length))return v; /* yarim kesilmis eski kayitlari yok say */
+ return d;
+}
 function noteTxtSet(i,v){if(!S.noteTxt)S.noteTxt={};if(!S.noteTxt[i])S.noteTxt[i]={};S.noteTxt[i][S.lang]=v;renderSoon()}
 let _rT=null;
 function renderSoon(){clearTimeout(_rT);_rT=setTimeout(render,700)}
