@@ -1607,6 +1607,7 @@ function render(_mapOwn){
    if(trx)tw.textContent='\u26a0 '+trx+' kelime \u00e7evrilmemi\u015f olabilir \u2014 sayfada sar\u0131 i\u015faretlileri kontrol edin';
   }
   fitPages();
+  fitRefs();
   fitWorld();
  }
 }
@@ -1615,6 +1616,30 @@ function fitPages(){
  const pv=document.getElementById('preview');
  const z=Math.min(1,(pv.clientWidth-36)/794);
  pv.querySelectorAll('.page').forEach(p=>{p.style.zoom=z});
+}
+/* tanitim fotograflari kalan sayfa yuksekligini doldursun (4 de olsa 8 de olsa) */
+function fitRefs(){
+ const g=document.querySelector('#preview .refgrid'); if(!g)return;
+ const pg2=g.closest('.page'); if(!pg2)return;
+ const imgs=[...g.querySelectorAll('img')]; if(!imgs.length)return;
+ for(const im of imgs){if(!im.complete){im.addEventListener('load',fitRefs,{once:true});return;}}
+ const n=imgs.length;
+ const cols=n<=1?1:(n<=4?2:(n<=6?3:4));
+ g.style.gridTemplateColumns='repeat('+cols+',1fr)';
+ imgs.forEach(im=>im.style.height='32mm');
+ const pr=pg2.getBoundingClientRect(), k=pr.width/794;
+ const lim=pr.top+(1123-98)*k-2;
+ const gr=g.getBoundingClientRect();
+ let sib=g.nextElementSibling, lastB=gr.bottom;
+ while(sib){const rb=sib.getBoundingClientRect().bottom;if(rb>lastB)lastB=rb;sib=sib.nextElementSibling;}
+ const after=lastB-gr.bottom;
+ const hedef=(lim-gr.top-after)/k;
+ const fig=g.querySelector('figure');
+ const ek=fig?(fig.getBoundingClientRect().height-imgs[0].getBoundingClientRect().height)/k:0;
+ const gap=15.1, rows=Math.ceil(n/cols);
+ let h=(hedef-(rows-1)*gap)/rows-ek;
+ h=Math.max(83,Math.min(300,h));
+ imgs.forEach(im=>im.style.height=h+'px');
 }
 /* dunya haritasi son sayfaya sigmazsa referans firmalar + harita icin ayri sayfa ac */
 function fitWorld(){
