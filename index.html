@@ -1741,7 +1741,7 @@ function magicCatch(){
  }).catch(()=>{sbUI('Giri\u015f yap\u0131ld\u0131.')});
 }
 magicCatch();
-function loginOpen(){kapiFill();kapiSifre(false);document.getElementById('loginmodal').style.display='flex'}
+function loginOpen(){kapiFill();const _lu=(localStorage.getItem('sb_user')||'').toLowerCase(),_adm=ADMINS.includes(_lu);kapiSifre(_adm);if(_adm){const _e=document.getElementById('sb_email');if(_e&&!_e.value)_e.value=_lu;}document.getElementById('loginmodal').style.display='flex';if(_adm){const _p=document.getElementById('sb_pass');if(_p)setTimeout(()=>{try{_p.focus()}catch(e){}},50)}}
 function loginClose(){document.getElementById('loginmodal').style.display='none'}
 async function poolCount(){
  try{
